@@ -18,7 +18,7 @@
 **🚀 Quick install**
 
 ```sh
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.16
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.17
 ```
 
 Restart the Web profile after installation. See [compatibility and installation details](#installation).
@@ -68,25 +68,21 @@ The browser must support the media codec to play its file.
 
 ## Installation
 
-Version **1.0.16** supports DSH **v0.2.2-rc.5** (`latest` and `next`) and **v0.2.3-alpha.2** (`alpha`, experimental prerelease).
-We checked these npm tags on **2026-11-26**.
-DSH v0.2.2 requires Node.js **>=24.9.0**. See the [DSH v0.2.2-rc.5 release](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5).
-DSH v0.2.3-alpha.2 requires Node.js **^24.22.3 || >=26.13.1**. See the [DSH v0.2.3-alpha.2 release](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.2).
-The supported DSH range is `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2`.
+Version **1.0.17** adds support for [DSH v0.3.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2).
+On **2026-12-16**, both npm tags (`latest` and `next`) selected this version.
+DSH v0.3.0-rc.2 requires Node.js `^24.22.3 || >=26.13.1`.
+The plugin supports `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.2`.
 
-For a saved session, previews use the working directory that DSH resolves.
-This includes workspace moves on v0.2.3-alpha.2.
-
-Each version passed 29 Web and API checks in Microsoft Edge.
-The checks covered image previews, audio and video playback, settings, and workspace limits for media reads.
-A local HTTP service supplied the ComfyUI media responses.
+We ran 32 Web and API checks in Chrome on DSH v0.3.0-rc.2. All passed.
+The checks covered saved sessions, image previews, audio and video playback, settings, language changes, and workspace limits.
+A local HTTP service supplied the ComfyUI responses.
 
 ### From npm
 
 Install and activate the bundle in your Web profile:
 
 ```bash
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.16
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.17
 ```
 
 Restart the Web profile after installation.
@@ -124,8 +120,7 @@ through [`cordis.patch.yml`](cordis.patch.yml).
 
 Open **Settings → 媒体预览 / Media preview**.
 
-The navigation label and all setting copy follow DSH's active UI language and
-switch live between English and Chinese.
+Preview labels and settings follow the DSH language. You can switch between English and Chinese without reloading the page.
 
 | Setting | Default | Allowed values |
 | --- | --- | --- |

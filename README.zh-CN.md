@@ -18,7 +18,7 @@
 **🚀 快速安装**
 
 ```sh
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.16
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.17
 ```
 
 安装后请重启 Web profile。请查看[兼容性和安装详情](#安装)。
@@ -67,24 +67,21 @@ audio/sound.mp3                    →  <audio controls>
 
 ## 安装
 
-版本 **1.0.16** 支持 DSH **v0.2.2-rc.5**（`latest` 和 `next`）以及 **v0.2.3-alpha.2**（`alpha`，实验预发布版）。
-npm 标签核对日期为 **2026-11-26**。
-DSH v0.2.2 要求 Node.js **>=24.9.0**。参见 [DSH v0.2.2-rc.5 发布说明](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.5)。
-DSH v0.2.3-alpha.2 要求 Node.js **^24.22.3 || >=26.13.1**。参见 [DSH v0.2.3-alpha.2 发布说明](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.3-alpha.2)。
-支持的 DSH 版本范围为 `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2`。
+版本 **1.0.17** 新增对 [DSH v0.3.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2) 的支持。
+**2026-12-16** 核对时，npm 的 `latest` 和 `next` 均指向该版本。
+DSH v0.3.0-rc.2 要求 Node.js `^24.22.3 || >=26.13.1`。
+插件支持的 DSH 版本范围为 `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.2`。
 
-已保存会话的预览使用 DSH 解析出的工作目录，并跟随 v0.2.3-alpha.2 的工作区移动。
-
-两版分别在 Microsoft Edge 上通过 29 项 Web 和 API 检查。
-检查覆盖图片预览、音视频播放、设置及媒体读取的工作区限制。
-ComfyUI 媒体响应由本地 HTTP 测试服务提供。
+在 DSH v0.3.0-rc.2 上，Chrome 的 32 项 Web 和 API 检查全部通过。
+检查覆盖历史会话、图片预览、音视频播放、设置、语言切换及工作区读取限制。
+本地 HTTP 测试服务提供了 ComfyUI 响应。
 
 ### 通过 npm 安装
 
 在 Web profile 中安装并启用 Bundle：
 
 ```bash
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.16
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.17
 ```
 
 安装后重启 Web profile。
@@ -121,7 +118,7 @@ dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.16
 
 打开 **设置 → 媒体预览 / Media preview**。
 
-导航名称和全部设置文案会跟随 DSH 当前界面语言，在中文与英文之间实时切换。
+预览文案和设置跟随 DSH 的界面语言。切换中英文时无需刷新页面。
 
 | 设置项 | 默认值 | 可选范围 |
 | --- | --- | --- |

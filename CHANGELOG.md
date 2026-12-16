@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.17 (2026-12-16)
+
+- Add DSH v0.3.0-rc.2 to `engines.dsh`. DSH rejected version 1.0.16 during installation.
+- Use the active DSH language for the preview heading, loading message, and image enlargement button.
+- Pass 32 Web and API checks in Chrome on DSH v0.3.0-rc.2, including playback, settings, language changes, and workspace limits.
+- Test the ComfyUI proxy with a local HTTP service.
+
 ## 1.0.16 (2026-11-26)
 
 - Extend the DSH compatibility range through v0.2.2-rc.5 and include v0.2.3-alpha.2.

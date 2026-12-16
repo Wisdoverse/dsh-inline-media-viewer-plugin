@@ -238,7 +238,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function MediaCard({ candidate, connection, sessionId, imageMaxPx, comfyUrl }) {
+    function MediaCard({ candidate, connection, sessionId, imageMaxPx, comfyUrl, t }) {
       const transport = mediaTransport(candidate.source, comfyUrl);
       const proxied = transport !== "direct";
       const origin = transport === "comfy-proxy" ? comfyUrl : null;
@@ -293,7 +293,7 @@ window.__ModuleLoader__.load({
             fontSize: 12,
             padding: "8px 0",
           },
-        }, `正在加载 ${basename(candidate.source)}…`);
+        }, t("loading", { filename: basename(candidate.source) }));
       }
 
       const common = {
@@ -324,7 +324,7 @@ window.__ModuleLoader__.load({
         media = h("button", {
           type: "button",
           onClick: () => setExpanded(true),
-          "aria-label": `放大 ${basename(candidate.source)}`,
+          "aria-label": t("enlarge", { filename: basename(candidate.source) }),
           style: {
             display: "block",
             width: "100%",
@@ -379,7 +379,7 @@ window.__ModuleLoader__.load({
       })) : null);
     }
 
-    function MediaTailContent({ matched, connection, sessionId }) {
+    function MediaTailContent({ matched, connection, sessionId, t }) {
       const [remoteSettings, setRemoteSettings] = useState(null);
       const [settings, setSettings] = useState(() => readSettings());
       useEffect(() => {
@@ -395,8 +395,9 @@ window.__ModuleLoader__.load({
       }, [remoteSettings]);
       const candidates = useMemo(() => matched.slice(0, settings.displayCap), [matched, settings.displayCap]);
       if (!settings.autoRender) return null;
+      const title = t("title");
       return h("section", {
-        "aria-label": "媒体预览",
+        "aria-label": title,
         style: { marginTop: 14 },
       },
       h("div", {
@@ -405,7 +406,7 @@ window.__ModuleLoader__.load({
           fontSize: 12,
           marginBottom: 6,
         },
-      }, "媒体预览"),
+      }, title),
       h("div", {
         style: {
           display: "grid",
@@ -419,6 +420,7 @@ window.__ModuleLoader__.load({
         imageMaxPx: settings.imageMaxPx,
         key: candidate.source,
         sessionId,
+        t,
       }))));
     }
 
@@ -427,10 +429,12 @@ window.__ModuleLoader__.load({
       return matched === null ? null : h(MediaTailContent, { ...props, matched });
     }
 
-    const SETTINGS_NS = "inlineMedia";
-    const SETTINGS_DICT = {
+    const LOCALE_NS = "inlineMedia";
+    const LOCALES = {
       zh: {
-        nav: "媒体预览",
+        title: "媒体预览",
+        loading: "正在加载 {filename}…",
+        enlarge: "放大 {filename}",
         intro: "调整聊天中内联媒体预览的行为。设置会保存到当前 profile 配置。",
         autoRender: "自动渲染检测到的媒体",
         autoRenderHint: "关闭后仅扫描不展示(仍会扫描消息)。",
@@ -445,7 +449,9 @@ window.__ModuleLoader__.load({
         writable: "当前连接无法保存设置。",
       },
       en: {
-        nav: "Media preview",
+        title: "Media preview",
+        loading: "Loading {filename}…",
+        enlarge: "Enlarge {filename}",
         intro: "Tune how inline media is previewed in conversations. Changes persist to the active profile configuration.",
         autoRender: "Auto-render detected media",
         autoRenderHint: "When off, mentions are still scanned but nothing is shown.",
@@ -589,8 +595,8 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       const connection = ctx.get("connection");
       ctx.uiConversation.events.register(mediaMentionsDefinition);
-      ctx.effect(() => ctx.locale.register(SETTINGS_NS, SETTINGS_DICT), "inline-media: dictionaries");
-      const t = ctx.locale.bind(SETTINGS_NS);
+      ctx.effect(() => ctx.locale.register(LOCALE_NS, LOCALES), "inline-media: dictionaries");
+      const t = ctx.locale.bind(LOCALE_NS);
       const form = ctx.configForms.get(SETTINGS_NAMESPACE);
       settingsForm = form;
       ctx.effect(() => () => {
@@ -600,14 +606,15 @@ window.__ModuleLoader__.load({
       ctx.slots.inject("conversation.chat.turnTail", () => ctx.slots.register({
         name: "conversation.chat.turnTail",
         id: "inline-media",
+        locale: LOCALE_NS,
         inject: () => ({ connection }),
       }, MediaTail));
       ctx.slots.inject("settings.section", () => ctx.slots.register({
         name: "settings.section",
         id: "inline-media",
         order: 25,
-        label: () => t("nav"),
-        locale: SETTINGS_NS,
+        label: () => t("title"),
+        locale: LOCALE_NS,
         inject: () => ({ form, connection }),
       }, MediaSettingsSection));
     }

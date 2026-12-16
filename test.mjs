@@ -109,8 +109,7 @@ assert.equal(
 assert.equal(testing.comfyUrl("http://comfy.example.com:8080/a.png", HTTPS_ORIGIN), null);
 assert.equal(testing.isInside(resolve("/tmp/a"), resolve("/tmp/a/b")), true);
 
-// The settings section must use the slot framework's locale seat so a live
-// DSH language switch re-renders every translated setting, not only the nav.
+// DSH supplies the active language to both the preview and the settings section.
 let clientBundle;
 const previousWindow = globalThis.window;
 globalThis.window = {
@@ -130,7 +129,7 @@ try {
     createElement: (type, props) => ({ type, props }),
     useEffect: () => undefined,
     useMemo: (factory) => factory(),
-    useState: (initial) => [initial, () => undefined],
+    useState: (initial) => [typeof initial === "function" ? initial() : initial, () => undefined],
   };
   const plugin = clientBundle.factory((name) => {
     assert.equal(name, "react");
@@ -181,6 +180,7 @@ try {
   const signals = [];
   const cardProps = {
     candidate: { source: "http://comfy.example.com:8188/frame.png", kind: "image" },
+    t: (key, { filename }) => `${key} ${filename}`,
     sessionId: "live",
     comfyUrl: "http://comfy.example.com:8188",
     connection: { rpc: { call: async (_channel, _endpoint, _payload, signal) => {
@@ -197,8 +197,8 @@ try {
     await Promise.resolve();
     return view;
   };
-  await renderCard();
-  await renderCard();
+  assert.equal((await renderCard()).children[0], "loading frame.png");
+  assert.equal((await renderCard()).children[0].props["aria-label"], "enlarge frame.png");
   assert.equal(mediaReads, 1);
   cardProps.comfyUrl = "https://comfy.example.com:8188";
   await renderCard();
@@ -339,9 +339,11 @@ try {
 
   plugin.apply(ctx);
   assert.ok(plugin.inject.includes("configForms"));
-  assert.equal(registrations.find(({ options }) => options.name === "conversation.chat.turnTail").options.id, "inline-media");
-  const mediaTail = registrations.find(({ options }) => options.name === "conversation.chat.turnTail").component;
-  const rendered = mediaTail({
+  const tail = registrations.find(({ options }) => options.name === "conversation.chat.turnTail");
+  assert.equal(tail.options.id, "inline-media");
+  assert.equal(tail.options.locale, "inlineMedia");
+  const rendered = tail.component({
+    t: ctx.locale.bind(tail.options.locale),
     seq: 10,
     turn: { data: new Map(), steps: [{ data: new Map([["assistant-step", {
       finalNode: { seq: 10 }, blocks: [{ kind: "text", text: "![preview](test.png)" }],
@@ -356,9 +358,11 @@ try {
   assert.equal(settings.options.locale, "inlineMedia");
   assert.deepEqual(settings.options.inject(), { form, connection: { id: "connection" } });
   assert.equal(settings.options.label(), "媒体预览");
+  assert.equal(rendered.type(rendered.props).props["aria-label"], "媒体预览");
   assert.match(dictionaries.zh.comfyUrl, /可选/);
   activeLocale = "en";
   assert.equal(settings.options.label(), "Media preview");
+  assert.equal(rendered.type(rendered.props).props["aria-label"], "Media preview");
   assert.match(dictionaries.en.comfyUrl, /optional/i);
 } finally {
   if (previousWindow === undefined) delete globalThis.window;
