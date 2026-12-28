@@ -106,7 +106,7 @@ window.__ModuleLoader__.load({
         found.push({ source, kind });
       };
 
-      let plain = text.replace(/!?\[[^\]]*\]\(([^)]+)\)/g, (match, source) => {
+      let plain = text.replace(/!?\[[^\]]*\]\((<[^<>\r\n]+>|[^)]+)\)/g, (match, source) => {
         add(source);
         return " ".repeat(match.length);
       });

@@ -18,7 +18,7 @@
 **🚀 Quick install**
 
 ```sh
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.17
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.18
 ```
 
 Restart the Web profile after installation. See [compatibility and installation details](#installation).
@@ -68,13 +68,16 @@ The browser must support the media codec to play its file.
 
 ## Installation
 
-Version **1.0.17** adds support for [DSH v0.3.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2).
-On **2026-12-16**, both npm tags (`latest` and `next`) selected this version.
-DSH v0.3.0-rc.2 requires Node.js `^24.22.3 || >=26.13.1`.
-The plugin supports `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.2`.
+Version **1.0.18** adds support for [DSH v0.4.0-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1).
+On **2026-12-28**, both npm tags (`latest` and `next`) selected this version.
+DSH v0.4.0-rc.1 requires Node.js `^24.22.3 || >=26.13.1`.
+The plugin supports `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.2 || 0.4.0-rc.1`.
 
-We ran 32 Web and API checks in Chrome on DSH v0.3.0-rc.2. All passed.
-The checks covered saved sessions, image previews, audio and video playback, settings, language changes, and workspace limits.
+For Markdown links with spaces or parentheses in the path, enclose the path in angle brackets.
+For example, `![Preview](</work/output/image (1).png>)` preserves the full filename.
+
+We checked saved sessions and new replies in Chrome on DSH v0.4.0-rc.1.
+The checks covered image previews, audio and video playback, settings, language changes, and workspace limits.
 A local HTTP service supplied the ComfyUI responses.
 
 ### From npm
@@ -82,7 +85,7 @@ A local HTTP service supplied the ComfyUI responses.
 Install and activate the bundle in your Web profile:
 
 ```bash
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.17
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.18
 ```
 
 Restart the Web profile after installation.

@@ -232,6 +232,16 @@ try {
   );
   assert.deepEqual(
     plugin.testing.extractCandidates(
+      "![图](</work/图 (1).png>) [video](</work/cut (final).mp4>) [sound](audio/test.wav)",
+    ),
+    [
+      { source: "/work/图 (1).png", kind: "image" },
+      { source: "/work/cut (final).mp4", kind: "video" },
+      { source: "audio/test.wav", kind: "audio" },
+    ],
+  );
+  assert.deepEqual(
+    plugin.testing.extractCandidates(
       "Outputs are in `/data/dsh/home/Linch/output/`: `00_three_views.png` and `01_front_view.png`.",
     ),
     [

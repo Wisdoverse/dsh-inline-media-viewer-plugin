@@ -18,7 +18,7 @@
 **🚀 快速安装**
 
 ```sh
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.17
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.18
 ```
 
 安装后请重启 Web profile。请查看[兼容性和安装详情](#安装)。
@@ -67,13 +67,16 @@ audio/sound.mp3                    →  <audio controls>
 
 ## 安装
 
-版本 **1.0.17** 新增对 [DSH v0.3.0-rc.2](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.2) 的支持。
-**2026-12-16** 核对时，npm 的 `latest` 和 `next` 均指向该版本。
-DSH v0.3.0-rc.2 要求 Node.js `^24.22.3 || >=26.13.1`。
-插件支持的 DSH 版本范围为 `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.2`。
+版本 **1.0.18** 新增对 [DSH v0.4.0-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1) 的支持。
+**2026-12-28** 核对时，npm 的 `latest` 和 `next` 均指向该版本。
+DSH v0.4.0-rc.1 要求 Node.js `^24.22.3 || >=26.13.1`。
+插件支持的 DSH 版本范围为 `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.2 || 0.4.0-rc.1`。
 
-在 DSH v0.3.0-rc.2 上，Chrome 的 32 项 Web 和 API 检查全部通过。
-检查覆盖历史会话、图片预览、音视频播放、设置、语言切换及工作区读取限制。
+如果 Markdown 链接中的路径含有空格或括号，请用尖括号包住路径。
+例如，`![预览](</work/output/图片 (1).png>)` 会保留完整文件名。
+
+我们在 DSH v0.4.0-rc.1 上用 Chrome 检查了历史会话和新回复。
+检查覆盖图片预览、音视频播放、设置、语言切换及工作区读取限制。
 本地 HTTP 测试服务提供了 ComfyUI 响应。
 
 ### 通过 npm 安装
@@ -81,7 +84,7 @@ DSH v0.3.0-rc.2 要求 Node.js `^24.22.3 || >=26.13.1`。
 在 Web profile 中安装并启用 Bundle：
 
 ```bash
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.17
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.18
 ```
 
 安装后重启 Web profile。

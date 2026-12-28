@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.18 (2026-12-28)
+
+- Add DSH v0.4.0-rc.1 to `engines.dsh`. DSH rejected version 1.0.17 during installation.
+- Preserve parentheses in media paths when Markdown links enclose the paths in angle brackets.
+- Verify previews in saved sessions and new replies in Chrome on DSH v0.4.0-rc.1.
+- Check playback, settings, language changes, and workspace limits. Test the ComfyUI proxy with a local HTTP service.
+
 ## 1.0.17 (2026-12-16)
 
 - Add DSH v0.3.0-rc.2 to `engines.dsh`. DSH rejected version 1.0.16 during installation.
