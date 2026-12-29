@@ -18,7 +18,7 @@
 **🚀 Quick install**
 
 ```sh
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.18
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
 ```
 
 Restart the Web profile after installation. See [compatibility and installation details](#installation).
@@ -68,24 +68,24 @@ The browser must support the media codec to play its file.
 
 ## Installation
 
-Version **1.0.18** adds support for [DSH v0.4.0-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1).
-On **2026-12-28**, both npm tags (`latest` and `next`) selected this version.
-DSH v0.4.0-rc.1 requires Node.js `^24.22.3 || >=26.13.1`.
-The plugin supports `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.2 || 0.4.0-rc.1`.
+Version **1.0.19** requires DSH `>=0.1.7-rc.2`. A new DSH version can load the plugin without a matching plugin release.
+Each time DSH loads the plugin, the host and client check the methods they need.
+If a required method is missing, the affected component skips registration and logs the method name.
+If the form lacks a write method, you can still preview media and read settings.
 
 For Markdown links with spaces or parentheses in the path, enclose the path in angle brackets.
 For example, `![Preview](</work/output/image (1).png>)` preserves the full filename.
 
-We checked saved sessions and new replies in Chrome on DSH v0.4.0-rc.1.
-The checks covered image previews, audio and video playback, settings, language changes, and workspace limits.
-A local HTTP service supplied the ComfyUI responses.
+We checked saved sessions in Chrome on DSH v0.3.0-rc.5 and [DSH v0.4.0-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1).
+We also checked new replies on DSH v0.4.0-rc.1, which requires Node.js `^24.22.3 || >=26.13.1`.
+Method checks alone cannot detect changes in behavior. See the [DSH compatibility checks](#dsh-compatibility-checks).
 
 ### From npm
 
 Install and activate the bundle in your Web profile:
 
 ```bash
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.18
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
 ```
 
 Restart the Web profile after installation.
@@ -179,7 +179,25 @@ limitations.
 | `node test.mjs` | Run the dependency-free unit tests directly. |
 | `node test.mjs --host` | Run the host registration check after installing peer dependencies. |
 | `npm test` | Run the same unit test suite through npm. |
-| `npm run lint` | Syntax-check the host modules and test file. |
+| `npm run lint` | Check the syntax of the plugin and its tests. |
+| `npm run test:dsh` | Install the package in a temporary Web profile and check a preview in Chrome. |
+
+### DSH compatibility checks
+
+[GitHub Actions](https://github.com/Wisdoverse/dsh-inline-media-viewer-plugin/actions/workflows/compatibility.yml) checks DSH `latest` on pull requests, on pushes to `main`, and before publication.
+The daily job checks both `latest` and `next`.
+To check a specific release, select **Run workflow** and enter the DSH version.
+
+For a local check, use Chrome and a Node.js version that supports the selected DSH release.
+Replace `latest` with a version to test that release.
+
+```sh
+npm install --ignore-scripts --package-lock=false --no-save @deepseek-ai/dsh@latest pnpm@11.28.5 playwright-core@1.62.1
+npm run test:host
+npm run test:dsh
+```
+
+The test uses a local model stub. It checks the settings response and decodes an image in a saved session.
 
 ### Project structure
 
@@ -190,6 +208,7 @@ limitations.
 | `client/client.js` | Turn projection, media renderer, and settings UI. |
 | `cordis.patch.yml` | Bundle mounting and integration points. |
 | `test.mjs` | Helper and client checks, plus optional host checks. |
+| `test-dsh.mjs` | DSH Web installation and browser checks. |
 
 The running Web profile serves a bundled copy. Rebuild or restart it after
 changing the source files.

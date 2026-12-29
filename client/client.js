@@ -481,7 +481,7 @@ window.__ModuleLoader__.load({
       }, [connection]);
       const stored = snap && snap.value && typeof snap.value === "object"
         ? snap.value : remoteSettings || DEFAULT_SETTINGS;
-      const writable = snap ? snap.writable === true : false;
+      const writable = snap?.writable === true && typeof form.set === "function" && typeof form.mutate === "function";
       const comfyUrlValue = String(typeof stored.comfyUrl === "string" ? stored.comfyUrl : DEFAULT_SETTINGS.comfyUrl);
       const comfyUrlInvalid = comfyUrlValue.trim() !== "" && !normalizeComfyOrigin(comfyUrlValue);
       const change = (field, next) => {
@@ -594,11 +594,33 @@ window.__ModuleLoader__.load({
     const inject = ["slots", "connection", "configForms", "locale", "uiConversation"];
 
     function apply(ctx) {
+      const required = {
+        "ctx.get": ctx.get,
+        "ctx.effect": ctx.effect,
+        "uiConversation.events.register": ctx.uiConversation?.events?.register,
+        "locale.register": ctx.locale?.register,
+        "locale.bind": ctx.locale?.bind,
+        "slots.inject": ctx.slots?.inject,
+        "slots.register": ctx.slots?.register,
+        "configForms.get": ctx.configForms?.get,
+      };
+      const skip = (method) => console.warn(
+        `[${name}] DSH lacks ${method}. Use a compatible DSH version to enable the client. ` +
+        `DSH 缺少 ${method}。请使用兼容的 DSH 版本启用客户端。`,
+      );
+      const missing = Object.keys(required).find((method) => typeof required[method] !== "function");
+      if (missing) return skip(missing);
       const connection = ctx.get("connection");
+      if (typeof connection?.rpc?.call !== "function") return skip("connection.rpc.call");
+      const form = ctx.configForms.get(SETTINGS_NAMESPACE);
+      if (form) {
+        if (typeof form.getSnapshot !== "function") return skip("form.getSnapshot");
+        if (typeof form.subscribe !== "function") return skip("form.subscribe");
+      }
+
       ctx.uiConversation.events.register(mediaMentionsDefinition);
       ctx.effect(() => ctx.locale.register(LOCALE_NS, LOCALES), "inline-media: dictionaries");
       const t = ctx.locale.bind(LOCALE_NS);
-      const form = ctx.configForms.get(SETTINGS_NAMESPACE);
       settingsForm = form;
       ctx.effect(() => () => {
         settingsForm = null;
