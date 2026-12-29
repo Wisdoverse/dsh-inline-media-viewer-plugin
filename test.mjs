@@ -11,6 +11,20 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { MAX_BYTES, MIME, testing } from "./lib.js";
 
+function checkIncompatible(apply, method) {
+  const warnings = [];
+  const warn = console.warn;
+  try {
+    console.warn = (message) => warnings.push(message);
+    apply();
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /dsh-inline-media-viewer/);
+  assert.ok(warnings[0].includes(method));
+}
+
 assert.equal(testing.extensionOf("movie.mp4"), "mp4");
 assert.equal(testing.extensionOf("http://127.0.0.1:8188/view?filename=frame.png&type=temp"), "png");
 assert.equal(testing.extensionOf("http://localhost:8188/view?filename=clip.mp4&subfolder=&type=output"), "mp4");
@@ -241,6 +255,13 @@ try {
     ],
   );
   assert.deepEqual(
+    plugin.testing.extractCandidates("![图](<(1)封面.png>) [音频](<https://example.com/music.wav?part=(1)>)"),
+    [
+      { source: "(1)封面.png", kind: "image" },
+      { source: "https://example.com/music.wav?part=(1)", kind: "audio" },
+    ],
+  );
+  assert.deepEqual(
     plugin.testing.extractCandidates(
       "Outputs are in `/data/dsh/home/Linch/output/`: `00_three_views.png` and `01_front_view.png`.",
     ),
@@ -313,6 +334,8 @@ try {
   const form = {
     getSnapshot: () => ({ value: { autoRender: true }, writable: true }),
     subscribe: () => () => undefined,
+    set: async () => true,
+    mutate: async () => true,
   };
   const ctx = {
     uiConversation: { events: { register: (definition) => {
@@ -321,7 +344,7 @@ try {
     effect: (setup) => setup(),
     get: (name) => {
       assert.equal(name, "connection");
-      return { id: "connection" };
+      return remoteConnection;
     },
     locale: {
       bind: (namespace) => {
@@ -347,6 +370,13 @@ try {
     },
   };
 
+  checkIncompatible(() => plugin.apply({
+    ...ctx,
+    get: () => ({ rpc: {} }),
+    uiConversation: { events: { register: assert.fail } },
+  }), "connection.rpc.call");
+  assert.equal(dictionaries, undefined);
+  assert.equal(registrations.length, 0);
   plugin.apply(ctx);
   assert.ok(plugin.inject.includes("configForms"));
   const tail = registrations.find(({ options }) => options.name === "conversation.chat.turnTail");
@@ -366,7 +396,7 @@ try {
   const settings = registrations.find(({ options }) => options.name === "settings.section");
   assert.ok(settings);
   assert.equal(settings.options.locale, "inlineMedia");
-  assert.deepEqual(settings.options.inject(), { form, connection: { id: "connection" } });
+  assert.deepEqual(settings.options.inject(), { form, connection: remoteConnection });
   assert.equal(settings.options.label(), "媒体预览");
   assert.equal(rendered.type(rendered.props).props["aria-label"], "媒体预览");
   assert.match(dictionaries.zh.comfyUrl, /可选/);
@@ -374,6 +404,21 @@ try {
   assert.equal(settings.options.label(), "Media preview");
   assert.equal(rendered.type(rendered.props).props["aria-label"], "Media preview");
   assert.match(dictionaries.en.comfyUrl, /optional/i);
+  for (const remoteForm of [
+    undefined,
+    { ...form, getSnapshot: () => ({ writable: false }) },
+    { ...form, set: undefined },
+    { ...form, mutate: undefined },
+    form,
+  ]) {
+    registrations.length = 0;
+    plugin.apply({ ...ctx, configForms: { get: () => remoteForm } });
+    assert.equal(registrations.length, 2);
+    const section = registrations.find(({ options }) => options.name === "settings.section");
+    const labels = [];
+    section.component({ ...section.options.inject(), t: (key) => labels.push(key) });
+    assert.equal(labels.includes("writable"), remoteForm !== form);
+  }
 } finally {
   if (previousWindow === undefined) delete globalThis.window;
   else globalThis.window = previousWindow;
@@ -407,15 +452,19 @@ if (process.argv.includes("--host")) {
       return () => routes.delete(route.path);
     } } },
     effect: (setup) => effects.push(setup()),
-    inject: (services, setup) => {
+    inject(services, setup) {
       assert.deepEqual(services, ["connection"]);
-      setup(hostCtx);
+      setup(this);
     },
     sessions: new Map(),
     sessionQuery,
   };
-  apply(hostCtx, Object.fromEntries(Object.keys(MEDIA_SETTINGS_DEFAULTS).map((field) =>
-    [field, { get: () => settings[field] }])));
+  const config = Object.fromEntries(Object.keys(MEDIA_SETTINGS_DEFAULTS).map((field) =>
+    [field, { get: () => settings[field] }]));
+  checkIncompatible(() => apply({ ...hostCtx, connection: { fetch: {} } }, config), "connection.fetch.register");
+  assert.equal(effects.length, 0);
+  assert.equal(routes.size, 0);
+  apply(hostCtx, config);
   const call = async (endpoint, payload) => {
     const route = routes.get(`/api/inline-media.${endpoint}`);
     assert.ok(route);

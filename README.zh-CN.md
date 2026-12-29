@@ -18,7 +18,7 @@
 **🚀 快速安装**
 
 ```sh
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.18
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
 ```
 
 安装后请重启 Web profile。请查看[兼容性和安装详情](#安装)。
@@ -67,24 +67,24 @@ audio/sound.mp3                    →  <audio controls>
 
 ## 安装
 
-版本 **1.0.18** 新增对 [DSH v0.4.0-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1) 的支持。
-**2026-12-28** 核对时，npm 的 `latest` 和 `next` 均指向该版本。
-DSH v0.4.0-rc.1 要求 Node.js `^24.22.3 || >=26.13.1`。
-插件支持的 DSH 版本范围为 `>=0.1.7-rc.2 <=0.2.2-rc.5 || 0.2.3-alpha.2 || 0.3.0-rc.2 || 0.4.0-rc.1`。
+版本 **1.0.19** 要求 DSH `>=0.1.7-rc.2`。升级 DSH 后，只要接口兼容，就可以继续使用当前插件。
+每次加载插件时，宿主端和客户端都会检查所需的方法。
+如果缺少必需的方法，受影响的一端会跳过注册，并在日志中提示缺少的方法名。
+如果表单缺少写入方法，仍可预览媒体和查看设置。
 
 如果 Markdown 链接中的路径含有空格或括号，请用尖括号包住路径。
 例如，`![预览](</work/output/图片 (1).png>)` 会保留完整文件名。
 
-我们在 DSH v0.4.0-rc.1 上用 Chrome 检查了历史会话和新回复。
-检查覆盖图片预览、音视频播放、设置、语言切换及工作区读取限制。
-本地 HTTP 测试服务提供了 ComfyUI 响应。
+我们在 DSH v0.3.0-rc.5 和 [DSH v0.4.0-rc.1](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-rc.1) 上用 Chrome 检查了历史会话。
+我们还在 DSH v0.4.0-rc.1 上检查了新回复。此版本要求 Node.js `^24.22.3 || >=26.13.1`。
+仅检查方法是否存在无法发现行为变化。请参阅 [DSH 兼容性检查](#dsh-兼容性检查)。
 
 ### 通过 npm 安装
 
 在 Web profile 中安装并启用 Bundle：
 
 ```bash
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.18
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
 ```
 
 安装后重启 Web profile。
@@ -166,7 +166,25 @@ ComfyUI 来源。非空的无效地址会明确报错，而不会静默回退到
 | `node test.mjs` | 直接运行无依赖的单元测试。 |
 | `node test.mjs --host` | 安装 peer 依赖后运行宿主注册检查。 |
 | `npm test` | 通过 npm 运行同一套单元测试。 |
-| `npm run lint` | 对宿主模块和测试文件执行语法检查。 |
+| `npm run lint` | 检查插件和测试文件的语法。 |
+| `npm run test:dsh` | 在临时 Web 配置中安装插件，并用 Chrome 检查预览。 |
+
+### DSH 兼容性检查
+
+[GitHub Actions](https://github.com/Wisdoverse/dsh-inline-media-viewer-plugin/actions/workflows/compatibility.yml) 在提交拉取请求、推送到 `main` 和发布前检查 DSH 的 `latest` 版本。
+每日任务检查 `latest` 和 `next` 两个版本。
+如需检查指定版本，请选择 **Run workflow** 并输入 DSH 版本号。
+
+在本地检查时，请使用 Chrome 和目标 DSH 版本支持的 Node.js。
+如需测试指定版本，请将 `latest` 替换为版本号。
+
+```sh
+npm install --ignore-scripts --package-lock=false --no-save @deepseek-ai/dsh@latest pnpm@11.28.5 playwright-core@1.62.1
+npm run test:host
+npm run test:dsh
+```
+
+测试使用本地服务模拟模型回复，检查设置接口的响应，并在历史会话中解码图片。
 
 ### 项目结构
 
@@ -177,6 +195,7 @@ ComfyUI 来源。非空的无效地址会明确报错，而不会静默回退到
 | `client/client.js` | 消息投影、媒体渲染器和设置界面。 |
 | `cordis.patch.yml` | Bundle 挂载和集成点。 |
 | `test.mjs` | 辅助函数和客户端检查，以及可选的宿主检查。 |
+| `test-dsh.mjs` | DSH Web 安装和浏览器检查。 |
 
 运行中的 Web profile 使用构建后的副本。修改源文件后，请重新构建或重启 Web profile。
 

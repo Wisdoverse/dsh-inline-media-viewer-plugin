@@ -155,6 +155,29 @@ async function handleRead(ctx, endpoint, payload, signal, resolveSettings) {
 }
 
 export function apply(ctx, config) {
+  const required = {
+    "ctx.get": ctx.get,
+    "ctx.effect": ctx.effect,
+    "ctx.inject": ctx.inject,
+    "settings.configure": ctx.settings?.configure,
+    "connection.fetch.register": ctx.connection?.fetch?.register,
+    "sessions.get": ctx.sessions?.get,
+    "sessionQuery.observeSession": ctx.sessionQuery?.observeSession,
+  };
+  for (const field of Object.keys(MEDIA_SETTINGS_DEFAULTS)) {
+    required[`config.${field}.get`] = config?.[field]?.get;
+  }
+  const workingDirectory = typeof ctx.get === "function" && ctx.get("workingDirectory");
+  if (workingDirectory) required["workingDirectory.get"] = workingDirectory.get;
+  const missing = Object.keys(required).find((method) => typeof required[method] !== "function");
+  if (missing) {
+    console.warn(
+      `[${name}] DSH lacks ${missing}. Use a compatible DSH version to enable the host. ` +
+      `DSH 缺少 ${missing}。请使用兼容的 DSH 版本启用宿主端。`,
+    );
+    return;
+  }
+
   ctx.effect(() => ctx.settings.configure({ auto: false }, ctx.fiber), "inline-media: settings page");
   const resolveSettings = () => ({
     autoRender: config.autoRender.get(),

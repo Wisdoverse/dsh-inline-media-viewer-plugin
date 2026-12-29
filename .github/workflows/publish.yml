@@ -7,11 +7,17 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
+  compatibility:
+    uses: ./.github/workflows/compatibility.yml
+
   publish:
     name: Publish package
+    needs: compatibility
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
 

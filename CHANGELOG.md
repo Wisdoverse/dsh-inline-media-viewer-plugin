@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.19 (2026-12-29)
+
+- Keep the DSH minimum at `0.1.7-rc.2`. Check host and client methods at startup so compatible DSH updates work without a new plugin release.
+- Keep previews available when the settings form lacks write methods.
+- Preserve leading punctuation in filenames and trailing parentheses in URL parameters inside angle brackets.
+- Test installation, settings, and image previews in DSH Web before publication. Check the npm tags `latest` and `next` daily.
+
 ## 1.0.18 (2026-12-28)
 
 - Add DSH v0.4.0-rc.1 to `engines.dsh`. DSH rejected version 1.0.17 during installation.

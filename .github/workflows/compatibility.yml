@@ -1,0 +1,45 @@
+name: DSH compatibility
+
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      dsh:
+        description: DSH version or npm tag
+        default: latest
+        required: true
+        type: string
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dsh: ${{ github.event_name == 'schedule' && fromJSON('["latest","next"]') || fromJSON('["latest"]') }}
+    env:
+      DSH_VERSION: ${{ inputs.dsh || matrix.dsh }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install DSH and browser test tools
+        run: |
+          npm install --ignore-scripts --package-lock=false --no-save --no-audit --no-fund \
+            "@deepseek-ai/dsh@$DSH_VERSION" pnpm@11.28.5 playwright-core@1.62.1
+      - run: npm run lint
+      - run: npm run test:host
+      - run: npm run test:dsh
