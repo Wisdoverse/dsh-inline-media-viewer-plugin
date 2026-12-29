@@ -98,16 +98,17 @@ window.__ModuleLoader__.load({
         /[`'"]((?:\/|\.\.?\/|[\w.-]+\/)[^`'"\n]*[\/\\])[`'"]/g,
       ), (match) => cleanCandidate(match[1])));
       const soleDirectory = directories.size === 1 ? directories.values().next().value : "";
-      const add = (raw) => {
-        const source = cleanCandidate(raw);
+      const addExact = (source) => {
         const kind = mediaKind(source);
         if (!kind || seen.has(source)) return;
         seen.add(source);
         found.push({ source, kind });
       };
+      const add = (raw) => addExact(cleanCandidate(raw));
 
-      let plain = text.replace(/!?\[[^\]]*\]\((<[^<>\r\n]+>|[^)]+)\)/g, (match, source) => {
-        add(source);
+      let plain = text.replace(/!?\[[^\]]*\]\((?:<([^<>\r\n]+)>|([^)]+))\)/g, (match, bracketed, bare) => {
+        if (bracketed) addExact(bracketed);
+        else add(bare);
         return " ".repeat(match.length);
       });
       plain = plain.replace(/`([^`\n]+)`/g, (match, source) => {
