@@ -241,6 +241,13 @@ try {
     ],
   );
   assert.deepEqual(
+    plugin.testing.extractCandidates("![图](<(1)封面.png>) [音频](<https://example.com/music.wav?part=(1)>)"),
+    [
+      { source: "(1)封面.png", kind: "image" },
+      { source: "https://example.com/music.wav?part=(1)", kind: "audio" },
+    ],
+  );
+  assert.deepEqual(
     plugin.testing.extractCandidates(
       "Outputs are in `/data/dsh/home/Linch/output/`: `00_three_views.png` and `01_front_view.png`.",
     ),
