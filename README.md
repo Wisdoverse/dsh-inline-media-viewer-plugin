@@ -185,7 +185,7 @@ limitations.
 ### DSH compatibility checks
 
 [GitHub Actions](https://github.com/Wisdoverse/dsh-inline-media-viewer-plugin/actions/workflows/compatibility.yml) checks DSH `latest` on pull requests, on pushes to `main`, and before publication.
-The daily job checks both `latest` and `next`.
+Every Monday at 03:17 UTC, GitHub Actions checks both `latest` and `next`.
 To check a specific release, select **Run workflow** and enter the DSH version.
 
 For a local check, use Chrome and a Node.js version that supports the selected DSH release.

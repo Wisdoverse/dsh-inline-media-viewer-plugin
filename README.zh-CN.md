@@ -172,7 +172,7 @@ ComfyUI 来源。非空的无效地址会明确报错，而不会静默回退到
 ### DSH 兼容性检查
 
 [GitHub Actions](https://github.com/Wisdoverse/dsh-inline-media-viewer-plugin/actions/workflows/compatibility.yml) 在提交拉取请求、推送到 `main` 和发布前检查 DSH 的 `latest` 版本。
-每日任务检查 `latest` 和 `next` 两个版本。
+GitHub Actions 每周一 03:17 UTC（东八区 11:17）检查 `latest` 和 `next` 两个版本。
 如需检查指定版本，请选择 **Run workflow** 并输入 DSH 版本号。
 
 在本地检查时，请使用 Chrome 和目标 DSH 版本支持的 Node.js。
