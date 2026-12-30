@@ -139,16 +139,41 @@ try {
   assert.ok(clientBundle);
   assert.equal(clientBundle.id, "@wisdoverse/dsh-inline-media-viewer");
 
+  const hooks = [];
+  let hookIndex = 0;
+  let pendingEffects = [];
   const react = {
-    createElement: (type, props) => ({ type, props }),
-    useEffect: () => undefined,
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useEffect: (effect, dependencies) => {
+      const index = hookIndex++;
+      const previous = hooks[index];
+      if (previous && dependencies.every((value, i) => Object.is(value, previous.dependencies[i]))) return;
+      pendingEffects.push(() => {
+        previous?.dispose?.();
+        hooks[index] = { dependencies, dispose: effect() };
+      });
+    },
+    useId: () => "media",
     useMemo: (factory) => factory(),
-    useState: (initial) => [typeof initial === "function" ? initial() : initial, () => undefined],
+    useState: (initial) => {
+      const index = hookIndex++;
+      if (!(index in hooks)) hooks[index] = typeof initial === "function" ? initial() : initial;
+      return [hooks[index], (value) => {
+        hooks[index] = typeof value === "function" ? value(hooks[index]) : value;
+      }];
+    },
   };
   const plugin = clientBundle.factory((name) => {
     assert.equal(name, "react");
     return react;
   });
+  const render = (component, props) => {
+    hookIndex = 0;
+    pendingEffects = [];
+    const view = component(props);
+    for (const effect of pendingEffects) effect();
+    return view;
+  };
   assert.ok(plugin.inject.includes("uiConversation"));
   for (const [extension, mime] of Object.entries(MIME)) {
     const source = `media/sample.${extension}`;
@@ -169,27 +194,6 @@ try {
   assert.deepEqual(await plugin.testing.fetchRemoteSettings(remoteConnection), remotePreferences);
   assert.equal(remoteReads, 1);
 
-  const hooks = [];
-  let hookIndex = 0;
-  let pendingEffects = [];
-  const cardPlugin = clientBundle.factory(() => ({
-    ...react,
-    createElement: (type, props, ...children) => ({ type, props, children }),
-    useState: (initial) => {
-      const index = hookIndex++;
-      if (!(index in hooks)) hooks[index] = typeof initial === "function" ? initial() : initial;
-      return [hooks[index], (value) => { hooks[index] = value; }];
-    },
-    useEffect: (effect, dependencies) => {
-      const index = hookIndex++;
-      const previous = hooks[index];
-      if (previous && dependencies.every((value, i) => Object.is(value, previous.dependencies[i]))) return;
-      pendingEffects.push(() => {
-        previous?.dispose?.();
-        hooks[index] = { dependencies, dispose: effect() };
-      });
-    },
-  }));
   let mediaReads = 0;
   const signals = [];
   const cardProps = {
@@ -203,11 +207,7 @@ try {
     } } },
   };
   const renderCard = async () => {
-    hookIndex = 0;
-    const view = cardPlugin.testing.MediaCard(cardProps);
-    const effects = pendingEffects;
-    pendingEffects = [];
-    for (const effect of effects) effect();
+    const view = render(plugin.testing.MediaCard, cardProps);
     await Promise.resolve();
     return view;
   };
@@ -331,10 +331,19 @@ try {
   let activeLocale = "zh";
   let dictionaries;
   const registrations = [];
+  const writes = [];
+  let notifySettings;
+  let acceptWrites = true;
   const form = {
     getSnapshot: () => ({ value: { autoRender: true }, writable: true }),
-    subscribe: () => () => undefined,
-    set: async () => true,
+    subscribe: (listener) => {
+      notifySettings = listener;
+      return () => undefined;
+    },
+    set: async (field, value) => {
+      writes.push([field, value]);
+      return acceptWrites;
+    },
     mutate: async () => true,
   };
   const ctx = {
@@ -395,6 +404,8 @@ try {
 
   const settings = registrations.find(({ options }) => options.name === "settings.section");
   assert.ok(settings);
+  const icon = registrations.find(({ options }) => options.name === "settings.section.icon");
+  assert.equal(icon.options.id, settings.options.id);
   assert.equal(settings.options.locale, "inlineMedia");
   assert.deepEqual(settings.options.inject(), { form, connection: remoteConnection });
   assert.equal(settings.options.label(), "媒体预览");
@@ -404,6 +415,36 @@ try {
   assert.equal(settings.options.label(), "Media preview");
   assert.equal(rendered.type(rendered.props).props["aria-label"], "Media preview");
   assert.match(dictionaries.en.comfyUrl, /optional/i);
+
+  hooks.length = 0;
+  const settingsView = () => render(settings.component, { ...settings.options.inject(), t: ctx.locale.bind(settings.options.locale) });
+  const find = (node, key, value) => node?.props?.[key] === value
+    ? node : node?.children?.map((child) => find(child, key, value)).find(Boolean);
+  const input = (name) => find(settingsView(), "name", name).props;
+  input("imageMaxPx").onChange({ target: { value: "6" } });
+  assert.equal(input("imageMaxPx").value, "6");
+  input("imageMaxPx").onChange({ target: { value: "600" } });
+  assert.deepEqual(writes, []);
+  input("imageMaxPx").onBlur();
+  assert.deepEqual(writes, [["imageMaxPx", 600]]);
+  notifySettings();
+  assert.equal(input("imageMaxPx").value, "600");
+  input("comfyUrl").onChange({ target: { value: "http://localhost:8188/path" } });
+  input("comfyUrl").onBlur();
+  assert.equal(input("comfyUrl")["aria-invalid"], true);
+  assert.equal(writes.length, 1);
+  input("comfyUrl").onChange({ target: { value: CUSTOM_ORIGIN } });
+  input("comfyUrl").onBlur();
+  input("comfyUrl").onChange({ target: { value: "" } });
+  input("comfyUrl").onBlur();
+  assert.deepEqual(writes.slice(1), [["comfyUrl", CUSTOM_ORIGIN], ["comfyUrl", ""]]);
+  acceptWrites = false;
+  input("displayCap").onChange({ target: { value: "30" } });
+  input("displayCap").onBlur();
+  await new Promise(setImmediate);
+  assert.equal(input("displayCap").value, "12");
+  assert.equal(find(settingsView(), "role", "alert").children[0], dictionaries.en.saveError);
+
   for (const remoteForm of [
     undefined,
     { ...form, getSnapshot: () => ({ writable: false }) },
@@ -411,13 +452,21 @@ try {
     { ...form, mutate: undefined },
     form,
   ]) {
+    hooks.length = 0;
     registrations.length = 0;
     plugin.apply({ ...ctx, configForms: { get: () => remoteForm } });
-    assert.equal(registrations.length, 2);
+    assert.equal(registrations.length, 3);
     const section = registrations.find(({ options }) => options.name === "settings.section");
-    const labels = [];
-    section.component({ ...section.options.inject(), t: (key) => labels.push(key) });
-    assert.equal(labels.includes("writable"), remoteForm !== form);
+    const props = { ...section.options.inject(), t: (key) => key };
+    let view = render(section.component, props);
+    if (!remoteForm?.getSnapshot().value) {
+      assert.equal(find(view, "role", "status").children[0], "loadingSettings");
+      await new Promise(setImmediate);
+      view = render(section.component, props);
+      assert.equal(find(view, "name", "displayCap").props.value, "4");
+    }
+    assert.equal(find(view, "role", "switch").props.disabled, remoteForm !== form);
+    assert.equal(find(view, "role", "status").children[0], remoteForm === form ? "autosave" : "writable");
   }
 } finally {
   if (previousWindow === undefined) delete globalThis.window;

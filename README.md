@@ -18,7 +18,7 @@
 **🚀 Quick install**
 
 ```sh
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.20
 ```
 
 Restart the Web profile after installation. See [compatibility and installation details](#installation).
@@ -49,7 +49,7 @@ audio/sound.mp3                    →  <audio controls>
 | 📁 | Workspace-safe reads | Resolves local paths with `realpath` and rejects traversal, out-of-workspace paths, and symlink escapes. |
 | 🔌 | Optional ComfyUI proxy | Fetches recognized ComfyUI media URLs server-side from the configured origin, including for remote users and HTTPS pages. |
 | 📏 | Bounded transfers | Limits each file or response to 48 MiB and remote requests to 20 seconds. |
-| ⚙️ | User controls | Provides auto-render, per-turn item limit, media height, and optional ComfyUI origin settings. |
+| ⚙️ | User controls | Adjust automatic previews, the preview limit per turn, the maximum preview height, and the optional ComfyUI address. |
 
 > [!NOTE]
 > ComfyUI is not required. Workspace files and regular HTTP(S) media URLs work
@@ -68,7 +68,7 @@ The browser must support the media codec to play its file.
 
 ## Installation
 
-Version **1.0.19** requires DSH `>=0.1.7-rc.2`. A new DSH version can load the plugin without a matching plugin release.
+Version **1.0.20** requires DSH `>=0.1.7-rc.2`. A new DSH version can load the plugin without a matching plugin release.
 Each time DSH loads the plugin, the host and client check the methods they need.
 If a required method is missing, the affected component skips registration and logs the method name.
 If the form lacks a write method, you can still preview media and read settings.
@@ -85,7 +85,7 @@ Method checks alone cannot detect changes in behavior. See the [DSH compatibilit
 Install and activate the bundle in your Web profile:
 
 ```bash
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.20
 ```
 
 Restart the Web profile after installation.
@@ -127,10 +127,14 @@ Preview labels and settings follow the DSH language. You can switch between Engl
 
 | Setting | Default | Allowed values |
 | --- | --- | --- |
-| Auto-render detected media | On | On / off |
-| Maximum items per turn | `12` | `1`–`30` |
-| Maximum media height | `380 px` | `160`–`1200 px` |
-| ComfyUI origin (optional) | Empty | `http(s)://host[:port]` |
+| Automatic previews | On | On / off |
+| Preview limit per turn | `12` | `1`–`30` |
+| Maximum preview height | `380 px` | `160`–`1200 px` |
+| ComfyUI address (optional) | Empty | `http(s)://host[:port]` |
+
+Use the **−** and **+** buttons to adjust a number by one.
+If you type a value, press **Enter** or leave the field to save it.
+If the ComfyUI address is invalid, DSH keeps the previous address.
 
 Settings are stored in the active DSH profile configuration. DSH imports the
 previous `inline-media` section from `settings.yaml` when upgrading. The client

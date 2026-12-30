@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.20 (2026-12-30)
+
+- Group the preview settings in DSH Web. Add a switch for automatic previews and stepper buttons for the preview limit and height.
+- Let users type a complete number before the client applies the limits. Keep the latest edits visible while DSH saves them.
+- Show the save status and flag invalid ComfyUI addresses without replacing the saved address.
+- Verify the settings in Chrome on DSH v0.4.0-rc.1 with English and Chinese labels, light and dark themes, and touch emulation.
+
 ## 1.0.19 (2026-12-29)
 
 - Keep the DSH minimum at `0.1.7-rc.2`. Check host and client methods at startup so compatible DSH updates work without a new plugin release.

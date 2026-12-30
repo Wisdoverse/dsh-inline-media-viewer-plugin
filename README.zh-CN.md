@@ -18,7 +18,7 @@
 **🚀 快速安装**
 
 ```sh
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.20
 ```
 
 安装后请重启 Web profile。请查看[兼容性和安装详情](#安装)。
@@ -49,7 +49,7 @@ audio/sound.mp3                    →  <audio controls>
 | 📁 | 工作区安全读取 | 使用 `realpath` 解析本地路径，并拒绝目录穿越、工作区外路径和符号链接逃逸。 |
 | 🔌 | 可选 ComfyUI 代理 | 由服务端从配置的源站获取识别到的 ComfyUI 媒体 URL，使远程用户和 HTTPS 页面也能正常查看。 |
 | 📏 | 资源限制 | 每个文件或响应最大 48 MiB，远程请求最长 20 秒。 |
-| ⚙️ | 用户控制 | 提供自动渲染、每条消息的媒体数量、媒体高度和可选的 ComfyUI 源站设置。 |
+| ⚙️ | 用户控制 | 可调整自动预览、每轮预览上限、预览最大高度和可选的 ComfyUI 地址。 |
 
 > [!NOTE]
 > ComfyUI 不是必需依赖。即使没有安装或运行 ComfyUI，工作区文件和普通 HTTP(S)
@@ -67,7 +67,7 @@ audio/sound.mp3                    →  <audio controls>
 
 ## 安装
 
-版本 **1.0.19** 要求 DSH `>=0.1.7-rc.2`。升级 DSH 后，只要接口兼容，就可以继续使用当前插件。
+版本 **1.0.20** 要求 DSH `>=0.1.7-rc.2`。升级 DSH 后，只要接口兼容，就可以继续使用当前插件。
 每次加载插件时，宿主端和客户端都会检查所需的方法。
 如果缺少必需的方法，受影响的一端会跳过注册，并在日志中提示缺少的方法名。
 如果表单缺少写入方法，仍可预览媒体和查看设置。
@@ -84,7 +84,7 @@ audio/sound.mp3                    →  <audio controls>
 在 Web profile 中安装并启用 Bundle：
 
 ```bash
-dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
+dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.20
 ```
 
 安装后重启 Web profile。
@@ -125,10 +125,14 @@ dsh plugin --profile web add @wisdoverse/dsh-inline-media-viewer@1.0.19
 
 | 设置项 | 默认值 | 可选范围 |
 | --- | --- | --- |
-| 自动渲染检测到的媒体 | 开启 | 开启 / 关闭 |
-| 每条消息的最大媒体数量 | `12` | `1`–`30` |
-| 媒体最大高度 | `380 px` | `160`–`1200 px` |
-| ComfyUI 源站（可选） | 留空 | `http(s)://host[:port]` |
+| 自动预览 | 开启 | 开启 / 关闭 |
+| 每轮预览上限 | `12` | `1`–`30` |
+| 预览最大高度 | `380 px` | `160`–`1200 px` |
+| ComfyUI 地址（可选） | 留空 | `http(s)://host[:port]` |
+
+点击 **−** 或 **+** 按钮，每次将数值减 1 或加 1。
+如果直接输入数值或地址，按 **Enter** 或移开焦点即可保存。
+如果 ComfyUI 地址无效，DSH 会保留原地址。
 
 设置值保存在当前 DSH profile 配置中。升级时，DSH 会导入旧 `settings.yaml` 中的 `inline-media` 设置。客户端遵循 DSH 设置表单的 `writable` 标记。DSH 负责设置授权。通过可信远程连接的已认证浏览器所有者可以保存这四项非机密设置。
 

@@ -435,159 +435,254 @@ window.__ModuleLoader__.load({
       zh: {
         title: "媒体预览",
         loading: "正在加载 {filename}…",
+        loadingSettings: "正在加载设置…",
         enlarge: "放大 {filename}",
-        intro: "调整聊天中内联媒体预览的行为。设置会保存到当前 profile 配置。",
-        autoRender: "自动渲染检测到的媒体",
-        autoRenderHint: "关闭后仅扫描不展示(仍会扫描消息)。",
-        displayCap: "每回合最多显示",
-        displayCapHint: "1–30",
-        imageMaxPx: "媒体最大高度 (px)",
-        imageMaxPxHint: "160–1200",
+        autoRender: "自动预览",
+        autoRenderHint: "在对话中显示图片、视频和音频。",
+        autoRenderOffHint: "关闭后仍会识别媒体，但不显示预览。",
+        displayCap: "每轮预览上限",
+        displayCapHint: "{min}–{max} 项",
+        imageMaxPx: "预览最大高度",
+        imageMaxPxHint: "{min}–{max} px",
+        decrease: "减小{label}",
+        increase: "增大{label}",
         comfyUrl: "ComfyUI 地址（可选）",
-        comfyUrlHint: "仅用于 ComfyUI 链接；不使用 ComfyUI 可保持为空，本地文件和普通网络 URL 不受影响。",
-        comfyUrlError: "地址无效,请使用 http://host:8188 这类格式。",
-        reset: "恢复默认",
+        comfyUrlHint: "仅用于 ComfyUI 链接。留空使用 DSH 主机默认地址。",
+        comfyUrlError: "地址无效。请填写服务器地址，例如 http://127.0.0.1:8188。",
+        autosave: "更改会自动保存到当前配置。",
+        saving: "正在保存…",
+        saved: "已保存到当前配置。",
+        saveError: "未能保存更改。请重试。",
+        reset: "恢复默认设置",
         writable: "当前连接无法保存设置。",
       },
       en: {
         title: "Media preview",
         loading: "Loading {filename}…",
+        loadingSettings: "Loading settings…",
         enlarge: "Enlarge {filename}",
-        intro: "Tune how inline media is previewed in conversations. Changes persist to the active profile configuration.",
-        autoRender: "Auto-render detected media",
-        autoRenderHint: "When off, mentions are still scanned but nothing is shown.",
-        displayCap: "Max items per turn",
-        displayCapHint: "1–30",
-        imageMaxPx: "Max media height (px)",
-        imageMaxPxHint: "160–1200",
+        autoRender: "Automatic previews",
+        autoRenderHint: "Show images, videos, and audio in conversations.",
+        autoRenderOffHint: "DSH still detects media when previews are off.",
+        displayCap: "Preview limit per turn",
+        displayCapHint: "{min}–{max} items",
+        imageMaxPx: "Maximum preview height",
+        imageMaxPxHint: "{min}–{max} px",
+        decrease: "Decrease {label}",
+        increase: "Increase {label}",
         comfyUrl: "ComfyUI address (optional)",
-        comfyUrlHint: "Used only for ComfyUI links. Leave empty when not using ComfyUI; local files and regular web URLs work independently.",
-        comfyUrlError: "Invalid address; use the http://host:8188 form.",
+        comfyUrlHint: "Only ComfyUI links use this address. Leave it blank for the default on the DSH host.",
+        comfyUrlError: "Invalid address. Enter a server address such as http://127.0.0.1:8188.",
+        autosave: "DSH saves changes automatically.",
+        saving: "Saving…",
+        saved: "DSH saved your changes to the current profile.",
+        saveError: "DSH could not save your changes. Try again.",
         reset: "Reset to defaults",
         writable: "This connection cannot save settings.",
       },
     };
 
+    const SETTINGS_CSS = `
+      .inline-media-settings {
+        width: 100%; min-width: 0; padding: 8px 0;
+        color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 22px;
+        --stroke: var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l3));
+        --control: var(--dsw-alias-bg-module-platform, var(--dsw-alias-interactive-bg-hover));
+        --accent: var(--dsw-alias-state-business-primary, #4176e6);
+      }
+      .inline-media-settings h2 { margin: 0 0 24px; font-size: 18px; line-height: 28px; font-weight: 550; }
+      .inline-media-settings .group {
+        padding: 0 18px; border: 1px solid var(--stroke); border-radius: 18px;
+        background: var(--dsw-alias-settings-card-fill);
+      }
+      .inline-media-settings :is(.row, footer) {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px 12px;
+      }
+      .inline-media-settings .row { padding: 17px 0; }
+      .inline-media-settings .row + .row { flex-wrap: wrap; border-top: 1px solid var(--dsw-alias-border-l2); }
+      .inline-media-settings small {
+        display: block; margin-top: 3px; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 20px;
+        text-wrap: balance;
+      }
+      .inline-media-settings :is(button, input) {
+        box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+      }
+      .inline-media-settings label.row { margin-inline: -18px; padding-inline: 18px; }
+      .inline-media-settings label.row:has(:enabled), .inline-media-settings :is(button, [role=switch]):enabled { cursor: pointer; }
+      .inline-media-settings :disabled { opacity: .45; cursor: not-allowed; }
+      .inline-media-settings :focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--accent)); outline-offset: 2px; }
+      .inline-media-settings [role=switch] {
+        appearance: none; flex: none; width: 42px; height: 24px; padding: 3px;
+        border-radius: 22px; corner-shape: round; background: var(--dsw-alias-border-l4, var(--stroke));
+      }
+      .inline-media-settings [role=switch]::before {
+        content: ""; display: block; width: 18px; height: 18px; border-radius: 50%; corner-shape: round;
+        background: var(--dsw-alias-label-on-color, white); box-shadow: 0 1px 3px #0002;
+      }
+      .inline-media-settings [role=switch]:checked { background: var(--accent); }
+      .inline-media-settings [role=switch]:checked::before { transform: translateX(18px); }
+      @media (prefers-reduced-motion: no-preference) {
+        .inline-media-settings [role=switch]::before { transition: transform .15s ease; }
+      }
+      .inline-media-settings .stepper {
+        display: flex; align-items: center; border-radius: 10px; background: var(--control);
+      }
+      .inline-media-settings .stepper button { width: 36px; height: 36px; border-radius: 10px; font-size: 19px; }
+      .inline-media-settings .stepper input {
+        appearance: textfield; width: 54px; text-align: center; border-inline: 1px solid var(--dsw-alias-border-l2);
+        font-size: 15px; font-variant-numeric: tabular-nums;
+      }
+      .inline-media-settings input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+      .inline-media-settings .address { margin-top: 22px; padding-block: 16px 17px; }
+      .inline-media-settings .address input {
+        display: block; width: 100%; margin-top: 10px; padding: 7px 12px;
+        border: 1px solid var(--stroke); border-radius: 9px;
+      }
+      .inline-media-settings .address input::placeholder { color: var(--dsw-alias-label-secondary); }
+      .inline-media-settings .address input[aria-invalid=true] { border-color: var(--dsw-alias-state-error-primary); }
+      .inline-media-settings [role=alert] { color: var(--dsw-alias-state-error-primary); }
+      .inline-media-settings footer { margin-top: 16px; flex-wrap: wrap; }
+      .inline-media-settings footer button { padding: 7px 12px; border-radius: 10px; background: var(--control); font-size: 13px; }
+      .inline-media-settings button:enabled:hover { background: var(--dsw-alias-button-ghost-active-hover); }
+      @media (pointer: coarse) {
+        .inline-media-settings .stepper button { width: 44px; }
+        .inline-media-settings :is(.stepper, .address) input { font-size: 16px; }
+        .inline-media-settings :is(button, input:not([role=switch])) { min-height: 44px; }
+      }
+    `;
+
     function MediaSettingsSection({ form, connection, t }) {
-      const [snap, setSnap] = useState(form ? form.getSnapshot() : null);
-      const [remoteSettings, setRemoteSettings] = useState(null);
+      const id = React.useId();
+      const [snap, setSnap] = useState(() => form?.getSnapshot());
+      const [remoteSettings, setRemoteSettings] = useState();
+      const [drafts, setDrafts] = useState({});
+      const [saveState, setSaveState] = useState({ status: "autosave" });
       useEffect(() => (form ? form.subscribe(() => setSnap(form.getSnapshot())) : undefined), [form]);
       useEffect(() => {
         let active = true;
         void fetchRemoteSettings(connection).then((value) => {
-          if (active) setRemoteSettings(value);
+          if (active) setRemoteSettings(value ?? null);
         });
         return () => { active = false; };
       }, [connection]);
-      const stored = snap && snap.value && typeof snap.value === "object"
-        ? snap.value : remoteSettings || DEFAULT_SETTINGS;
+      const section = (...children) => h("section", { className: "inline-media-settings", "aria-labelledby": id },
+        h("style", null, SETTINGS_CSS),
+        h("h2", { id }, t("title")),
+        ...children);
+      if (!snap?.value && remoteSettings === undefined) {
+        return section(h("small", { role: "status" }, t("loadingSettings")));
+      }
+      const settings = { ...(snap?.value ?? remoteSettings ?? DEFAULT_SETTINGS), ...saveState.values };
       const writable = snap?.writable === true && typeof form.set === "function" && typeof form.mutate === "function";
-      const comfyUrlValue = String(typeof stored.comfyUrl === "string" ? stored.comfyUrl : DEFAULT_SETTINGS.comfyUrl);
-      const comfyUrlInvalid = comfyUrlValue.trim() !== "" && !normalizeComfyOrigin(comfyUrlValue);
+      const status = writable ? saveState.status : "writable";
+      const autoRender = settings.autoRender !== false;
+      const comfyUrl = typeof settings.comfyUrl === "string" ? settings.comfyUrl : DEFAULT_SETTINGS.comfyUrl;
+      const address = (drafts.comfyUrl ?? comfyUrl).trim();
+      const invalid = address !== "" && !normalizeComfyOrigin(address);
+      const save = async (values, request) => {
+        setSaveState((prev) => ({ status: "saving", request, values: { ...prev.values, ...values } }));
+        const accepted = await request.catch(() => false);
+        setSaveState((prev) => prev.request === request
+          ? { status: accepted === false ? "saveError" : "saved" }
+          : prev);
+      };
       const change = (field, next) => {
-        setSnap((prev) => (prev
-          ? { ...prev, value: { ...(prev.value || DEFAULT_SETTINGS), [field]: next } }
-          : prev));
-        if (form && writable) void form.set(field, next).catch(() => setSnap(form.getSnapshot()));
+        if (writable) void save({ [field]: next }, form.set(field, next));
       };
       const reset = () => {
-        if (!form || !writable) return;
-        setSnap((prev) => (prev ? { ...prev, value: DEFAULT_SETTINGS } : prev));
-        void form.mutate(["autoRender", "displayCap", "imageMaxPx", "comfyUrl"]
-          .map((field) => ({ op: "unset", path: [field] })))
-          .catch(() => setSnap(form.getSnapshot()));
+        if (!writable) return;
+        setDrafts({});
+        const ops = Object.keys(DEFAULT_SETTINGS).map((field) => ({ op: "unset", path: [field] }));
+        void save(DEFAULT_SETTINGS, form.mutate(ops));
       };
-      const field = (label, hint, node) => h("label", {
-        style: { display: "grid", gap: 4, margin: "14px 0 0" },
-      },
-      h("span", {}, label),
-      typeof hint === "string" && h("span", {
-        style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12 },
-      }, hint),
-      node);
-      const inputStyle = {
-        background: "var(--dsw-alias-bg-layer-2)",
-        border: "1px solid var(--dsw-alias-border-l3)",
-        borderRadius: 8,
-        color: "inherit",
-        font: "inherit",
-        maxWidth: 280,
-        padding: "6px 10px",
-      };
-      const buttonStyle = {
-        background: "var(--dsw-alias-interactive-bg-hover)",
-        border: "1px solid var(--dsw-alias-border-l3)",
-        borderRadius: 8,
-        color: "inherit",
-        cursor: "pointer",
-        font: "inherit",
-        padding: "6px 14px",
-      };
-      return h("section", { style: { width: "100%" } },
-        h("p", { style: { color: "var(--dsw-alias-label-secondary)", fontSize: 13, margin: "0 0 4px" } }, t("intro")),
-        field(
-          t("autoRender"),
-          t("autoRenderHint"),
-          h("input", {
-            type: "checkbox",
-            checked: stored.autoRender !== false,
-            disabled: !writable,
-            onChange: (event) => change("autoRender", event.target.checked),
-            style: { justifySelf: "start" },
-          }),
-        ),
-        field(
-          t("displayCap"),
-          t("displayCapHint"),
-          h("input", {
-            type: "number",
-            min: 1,
-            max: 30,
-            step: 1,
-            value: String(clampInt(stored.displayCap, 1, 30, DEFAULT_SETTINGS.displayCap)),
-            disabled: !writable,
-            onChange: (event) => change("displayCap", clampInt(event.target.value, 1, 30, DEFAULT_SETTINGS.displayCap)),
-            style: inputStyle,
-          }),
-        ),
-        field(
-          t("imageMaxPx"),
-          t("imageMaxPxHint"),
-          h("input", {
-            type: "number",
-            min: 160,
-            max: 1200,
-            step: 1,
-            value: String(clampInt(stored.imageMaxPx, 160, 1200, DEFAULT_SETTINGS.imageMaxPx)),
-            disabled: !writable,
-            onChange: (event) => change("imageMaxPx", clampInt(event.target.value, 160, 1200, DEFAULT_SETTINGS.imageMaxPx)),
-            style: inputStyle,
-          }),
-        ),
-        field(
-          t("comfyUrl"),
-          t("comfyUrlHint"),
-          h(React.Fragment, null,
-            h("input", {
-              type: "text",
-              value: comfyUrlValue,
-              disabled: !writable,
-              maxLength: 512,
-              spellCheck: false,
-              autoComplete: "off",
-              placeholder: "http://host:8188",
-              onChange: (event) => change("comfyUrl", String(event.target.value)),
-              style: inputStyle,
-            }),
-            comfyUrlInvalid && h("span", {
-              style: { color: "var(--dsw-alias-state-error-primary)", fontSize: 12 },
-            }, t("comfyUrlError")),
+      const inputProps = (field, current, next) => ({
+        id: `${id}-${field}`,
+        name: field,
+        value: drafts[field] ?? String(current),
+        disabled: !writable,
+        "aria-describedby": `${id}-${field}-hint`,
+        onChange: (event) => setDrafts({ ...drafts, [field]: event.target.value }),
+        onKeyDown: (event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        },
+        onBlur: () => {
+          if (drafts[field] === undefined || next === null) return;
+          setDrafts({ ...drafts, [field]: undefined });
+          if (next !== current) change(field, next);
+        },
+      });
+      const numberRow = (field, min, max) => {
+        const label = t(field);
+        const current = clampInt(settings[field], min, max, DEFAULT_SETTINGS[field]);
+        const next = drafts[field] ? clampInt(Number(drafts[field]), min, max, current) : current;
+        const step = (delta) => h("button", {
+          type: "button",
+          "aria-label": t(delta < 0 ? "decrease" : "increase", { label }),
+          disabled: !writable || next + delta < min || next + delta > max,
+          onClick: () => change(field, next + delta),
+        }, delta < 0 ? "−" : "+");
+        return h("div", { className: "row" },
+          h("div", null,
+            h("label", { htmlFor: `${id}-${field}` }, label),
+            h("small", { id: `${id}-${field}-hint` }, t(`${field}Hint`, { min, max })),
           ),
+          h("div", { className: "stepper" },
+            step(-1),
+            h("input", { ...inputProps(field, current, next), type: "number", inputMode: "numeric", min, max, step: 1 }),
+            step(1),
+          ),
+        );
+      };
+      return section(
+        h("div", { className: "group" },
+          h("label", { className: "row" },
+            h("span", null, t("autoRender"),
+              h("small", { id: `${id}-auto-hint` }, t(autoRender ? "autoRenderHint" : "autoRenderOffHint"))),
+            h("input", {
+              type: "checkbox",
+              role: "switch",
+              "aria-label": t("autoRender"),
+              "aria-describedby": `${id}-auto-hint`,
+              checked: autoRender,
+              disabled: !writable,
+              onChange: (event) => change("autoRender", event.target.checked),
+            }),
+          ),
+          numberRow("displayCap", 1, 30),
+          numberRow("imageMaxPx", 160, 1200),
         ),
-        h("div", { style: { alignItems: "center", display: "flex", gap: 12, marginTop: 18 } },
-          h("button", { type: "button", onClick: reset, disabled: !writable, style: buttonStyle }, t("reset")),
-          !writable && h("span", { style: { color: "var(--dsw-alias-label-tertiary)", fontSize: 12 } }, t("writable")),
+        h("div", { className: "group address" },
+          h("label", { htmlFor: `${id}-comfyUrl` }, t("comfyUrl")),
+          h("input", {
+            ...inputProps("comfyUrl", comfyUrl, invalid ? null : address),
+            type: "text",
+            inputMode: "url",
+            maxLength: 512,
+            spellCheck: false,
+            autoComplete: "off",
+            placeholder: "http://127.0.0.1:8188",
+            "aria-invalid": invalid,
+          }),
+          h("small", { id: `${id}-comfyUrl-hint`, role: invalid ? "alert" : undefined },
+            t(invalid ? "comfyUrlError" : "comfyUrlHint")),
+        ),
+        h("footer", null,
+          h("small", { role: status === "saveError" ? "alert" : "status" }, t(status)),
+          h("button", { type: "button", onClick: reset, disabled: !writable }, t("reset")),
         ));
+    }
+
+    function MediaSettingsIcon({ size }) {
+      return h("svg", {
+        width: size, height: size, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor",
+        strokeWidth: 1.35, strokeLinejoin: "round", "aria-hidden": true,
+      },
+      h("rect", { x: 1.5, y: 2, width: 13, height: 12, rx: 3 }),
+      h("circle", { cx: 5.5, cy: 5.7, r: 1.2, fill: "currentColor", stroke: "none" }),
+      h("path", { d: "M2 12.2 5.9 8.3l2.2 2.2 3.2-3.2 3.2 3.2" }));
     }
 
     const name = "dsh-inline-media-viewer";
@@ -640,6 +735,10 @@ window.__ModuleLoader__.load({
         locale: LOCALE_NS,
         inject: () => ({ form, connection }),
       }, MediaSettingsSection));
+      ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
+        name: "settings.section.icon",
+        id: "inline-media",
+      }, MediaSettingsIcon));
     }
 
     exports.apply = apply;
